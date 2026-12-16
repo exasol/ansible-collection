@@ -298,11 +298,14 @@ exasol_script
 Use ``exasol.exasol.exasol_script`` to execute a multi-statement SQL script
 directly from an Ansible playbook. Unlike ``exasol_query``, ``script`` is
 always a single string, and the module relies on pyexasol's
-`execute_sql_script <https://exasol.github.io/pyexasol/master/user_guide/exploring_features/executing_sql_scripts.html>`_
-capability to split it into statements. Semicolons
-inside string literals, quoted identifiers, comments, and Exasol script
-bodies do not terminate statements; a script body such as a ``CREATE ...
-SCRIPT`` definition is terminated by a standalone ``/`` line instead.
+`execute_sql_script <pyexasol_sql_scripts_>`_ capability to split it into
+statements. Semicolons inside string literals, quoted identifiers, comments,
+and Exasol script bodies do not terminate statements; a script body such as a
+``CREATE ...  SCRIPT`` definition is terminated by a standalone ``/`` line
+instead.
+
+.. _pyexasol_sql_scripts:
+   https://exasol.github.io/pyexasol/master/user_guide/features/executing_sql_scripts.html
 
 .. code-block:: yaml
 
