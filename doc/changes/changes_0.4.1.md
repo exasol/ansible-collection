@@ -4,8 +4,6 @@
 
 This release switches to [Trusted Publishing](https://docs.pypi.org/trusted-publishers/).
 
-* Defined confd access-spike evaluation contract
-
 ## Security Issues
 
 This release fixes vulnerabilities by updating dependencies:
@@ -113,10 +111,7 @@ This release fixes vulnerabilities by updating dependencies:
 
 ## Refactorings
 
-* #155: Updated to exasol-toolbox 12.0.0
-
-## Refactorings
-
+* #155: Updated to exasol-toolbox 14.0.1
 * #347: Switched to Trusted Publishing
 
 ## Dependency Updates
