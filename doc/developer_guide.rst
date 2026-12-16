@@ -46,19 +46,6 @@ The archive is written to ``.build_output/collections/``. The directory is
 ignored by Git because the collection tarball is a generated release artifact,
 not source.
 
-Collection Sanity
------------------
-
-Run Ansible collection sanity checks with:
-
-.. code-block:: bash
-
-   poetry run nox -s collection:sanity
-
-The session copies the checkout into a temporary
-``ansible_collections/exasol/exasol`` layout before invoking
-``ansible-test sanity``.
-
 Requirement Tracing
 -------------------
 
@@ -116,46 +103,111 @@ commit. The version consistency tests read the expected version from
 Test Types
 ----------
 
-The collection uses several complementary test types. Choose the narrowest
-test that proves the behavior you changed, and then add a broader test when the
-boundary itself is part of the change.
+``test/`` contains the pytest suites. ``tests/`` follows the ``ansible-test``
+collection layout. It contains the collection integration targets and the
+version-specific sanity ignore file. Both collection sessions copy the source
+into a temporary ``ansible_collections/exasol/exasol`` directory before
+invoking ``ansible-test``.
 
-* **Unit tests** in ``test/unit/`` exercise Python code in isolation, using
-  fakes where a database or Ansible process would otherwise be needed. They
-  cover SQL planning, input validation, result reporting, check mode, and
-  error sanitization. Run them with ``poetry run nox -s test:unit``.
-* **Acceptance-scenario contract tests** in
-  ``test/unit/test_acceptance_scenario_contract.py`` keep the Gherkin feature
-  files in ``specs/`` aligned with their pytest acceptance tests. They run as
-  part of the unit-test suite; run only these checks with
-  ``poetry run pytest test/unit/test_acceptance_scenario_contract.py``.
-* **Collection integration tests** run through ``ansible-test integration``.
-  They use the mocked ``pyexasol`` contract target and verify module
-  interfaces, result shapes, argument handling, check mode behavior, and
-  error sanitization without a running Exasol database. Run all of them with
-  ``poetry run nox -s collection:integration``. To target one module, run
-  ``poetry run -- nox -s collection:integration -- exasol_query``.
-* **Runtime integration tests** in ``test/integration/ansible_modules/`` call
-  the reusable Python runtime entry points directly against a real Exasol
-  backend. They verify connection creation and database effects without the
-  Ansible playbook layer. Follow :ref:`backend-test-environment` and run them
-  with
-  ``poetry run pytest test/integration/ansible_modules/ -q``.
-* **Playbook acceptance tests** in ``test/integration/ansible_playbook/`` run
-  documented feature scenarios through ``ansible-runner`` against a real
-  Exasol backend. They verify the collection module, Ansible execution path,
-  and resulting database state together. Follow
-  :ref:`backend-test-environment` and run them with
-  ``poetry run pytest test/integration/ansible_playbook/ -q``.
-* **Installed-artifact E2E tests** build and install the Galaxy collection and
-  the Python runtime package into isolated temporary locations before running
-  smoke playbooks against a real Exasol backend. They protect the packaging
-  boundary in addition to module behavior. Follow
-  :ref:`backend-test-environment` and run them with
-  ``poetry run pytest test/integration/test_installed_collection_e2e.py -q``.
+In the table, *Database* means a live Exasol instance is required. *Ansible*
+means the tests execute Ansible tasks, playbooks, or ad hoc modules. Start local
+commands with ``poetry run`` and follow :ref:`backend-test-environment` for
+the SQL-backed pytest tests.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Test location
+     - Database
+     - Ansible
+     - Local command
+     - CI workflow
+   * - ``test/unit/``
+     - No
+     - No
+     - ``nox -s test:unit``
+     - `Fast Tests`_
+   * - ``tests/integration/targets/``
+     - No
+     - Yes
+     - ``nox -s collection:integration``
+     - `Fast Tests`_, `Slow Checks`_
+   * - Collection source and ``tests/sanity/`` (ignore file)
+     - No
+     - No
+     - ``nox -s collection:sanity``
+     - `Fast Tests`_, `Slow Checks`_, `Galaxy publishing`_
+   * - ``test/integration/ansible_modules/``
+     - Yes
+     - No
+     - ``nox -s test:integration``
+     - `Slow Checks`_
+   * - ``test/integration/ansible_playbook/``
+     - Yes
+     - Yes
+     - ``nox -s test:integration``
+     - `Slow Checks`_
+   * - ``test/integration/`` (installed collection E2E and backend probe)
+     - Yes
+     - Yes
+     - ``nox -s test:integration``
+     - `Slow Checks`_
+   * - ``test/integration/`` (ConfD access checks)
+     - Yes
+     - No
+     - ``nox -s test:integration``
+     - `Slow Checks`_
+   * - ``test/integration/`` (runner and installed-module invocation)
+     - No
+     - Yes
+     - ``nox -s test:integration``
+     - `Slow Checks`_
+   * - ``test/integration/`` (archive, project, and fixture checks)
+     - No
+     - No
+     - ``nox -s test:integration``
+     - `Slow Checks`_
+
+`Fast Tests`_ runs automatically on pull requests. `Slow Checks`_ runs after
+the pull request merge gate's approval step and supplies the Exasol version
+and backend options for pytest. `Periodic Validation`_ runs both workflows
+weekly or on demand on the default branch. `Galaxy publishing`_ also runs
+sanity before publishing a release.
+
+.. _Fast Tests: https://github.com/exasol/ansible-collection/blob/main/.github/workflows/fast-tests.yml
+.. _Slow Checks: https://github.com/exasol/ansible-collection/blob/main/.github/workflows/slow-checks.yml
+.. _Periodic Validation: https://github.com/exasol/ansible-collection/blob/main/.github/workflows/periodic-validation.yml
+.. _Galaxy publishing: https://github.com/exasol/ansible-collection/blob/main/.github/workflows/publish-ansible-galaxy.yml
+
+Scope
+~~~~~
+
+* Unit tests cover SQL planning, validation, check mode, result reporting, and
+  error sanitization with fakes. This suite includes
+  ``test_acceptance_scenario_contract.py``, which checks that the Gherkin
+  scenarios in ``specs/`` and the matching pytest acceptance tests stay aligned.
+* Collection integration targets exercise module interfaces, argument
+  handling, result shapes, check mode, and error sanitization with a mocked
+  ``pyexasol``. The ``smoke`` target checks that the setup role accepts
+  connection variables. Collection sanity checks validate the collection
+  source, including module imports and documentation.
+* Runtime integration tests call the Python entry points directly and verify
+  connections and database effects. Playbook acceptance tests exercise the
+  documented feature scenarios through ``ansible-runner`` and verify the
+  resulting database state.
+* ``test_installed_collection_e2e.py`` builds and installs the Galaxy
+  collection and runtime wheel in temporary locations before running smoke
+  playbooks. ``test_non_mocked_exasol_backend.py`` verifies that a runner
+  playbook can use a real Exasol connection.
+* ``test_confd_access_spike.py`` starts its own disposable Exasol Docker
+  environments to exercise ConfD access over JSON-RPC and SSH.
+  The remaining pytest integration tests check runner behavior, the Galaxy
+  archive and installed runtime, project metadata, and test fixtures.
 
 Collection Integration Tests
 ----------------------------
+
+Run a single collection integration target by name:
 
 .. code-block:: bash
 
@@ -179,8 +231,7 @@ connection details:
 
 ``PYTEST_ADDOPTS`` selects the on-premises backend and tells
 ``pytest-exasol-backend`` to connect to the supplied instance rather than
-starting an ITDE container. Do not put a shared,
-development, or staging database in the `.env` file.
+starting an ITDE container. Use a disposable database for this configuration.
 
 Load this configuration once in the shell that will run backend tests:
 
@@ -188,28 +239,21 @@ Load this configuration once in the shell that will run backend tests:
 
    source .env
 
-All runtime integration, playbook acceptance, and installed-artifact E2E test
-commands in this guide assume that setup.
-
-Runtime integration, playbook acceptance, and installed-artifact E2E tests are
-pytest-driven and can start an actual Exasol database backend through
-``pytest-exasol-backend`` instead of using the mocked ``pyexasol`` module from
-the collection integration tests. The playbook and E2E layers execute Ansible
-through ``exasol-ansible-runner-wrapper``.
+The runtime integration, playbook acceptance, installed-artifact E2E, and
+backend probe tests use ``pytest-exasol-backend`` for SQL connections. To run
+the full pytest integration suite with a managed ITDE backend, pass the
+backend options to Nox:
 
 .. code-block:: bash
 
    poetry run -- nox -s test:integration -- --backend=onprem --itde-db-version 2026.1.0
 
-To run a focused backend test, invoke pytest with a path or test selector:
+To run a focused backend test after loading ``.env``, invoke pytest with a
+path or test selector:
 
 .. code-block:: bash
 
    poetry run pytest test/integration/ansible_playbook/test_exasol_query.py -q
-
-Use ``--itde-db-version external`` together with the connection options below
-when an already running database should be used instead of a managed ITDE
-container.
 
 Before each DB-backed integration test, the shared pytest fixture drops all
 non-system schemas, users, and roles from the target database. When using

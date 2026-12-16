@@ -14,6 +14,7 @@ their versions in sync.
 * Document `galaxy.yml`, `requirements.txt`, and `meta/ee-requirements.txt`
   in the developer guide.
 * Describe the existing release hook and how tests derive the expected version.
+* Document where each test suite lives, what it runs, and when CI runs it.
 
 ## Design References
 
@@ -28,3 +29,7 @@ their versions in sync.
 - [x] Verify the current version and test synchronization on temporary copies.
 - [x] Run the seven focused metadata and version tests and build the guide.
 - [x] Run `poetry run nox -s requirements:trace`.
+- [x] Add a test matrix to the developer guide and explain the `ansible-test`
+  directories.
+- [x] Build the revised guide and rerun requirement tracing in a clean source
+  tree.
