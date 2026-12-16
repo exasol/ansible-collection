@@ -90,16 +90,28 @@ Keep the Python toolbox checks green while developing collection code:
 Release Version Sync
 --------------------
 
-The derived release artifacts are synchronized automatically during
-``release:prepare`` through the toolbox hook registered in ``noxconfig.py``:
+The repository tracks three files that use the project version declared in
+``pyproject.toml``.
+
+* ``galaxy.yml`` defines the collection metadata and archive contents for
+  ``ansible-galaxy collection build``. Its ``version`` field matches the
+  project version.
+* ``requirements.txt`` pins the matching ``exasol-ansible-modules`` runtime
+  package for pip installation and is included in the collection archive.
+* ``meta/ee-requirements.txt`` carries the same pin for Ansible Builder.
+  ``meta/execution-environment.yml`` points Ansible Builder to that file when
+  building an execution environment with the collection.
+
+Use the release preparation task to bump the project version.
 
 .. code-block:: bash
 
    poetry run nox -- -s release:prepare -- --type patch
 
-The hook updates ``galaxy.yml``, ``requirements.txt``, and
-``meta/ee-requirements.txt`` to the version declared in ``pyproject.toml`` and
-adds them to the release-prepare commit.
+The toolbox hook in ``noxconfig.py`` updates the ``galaxy.yml`` version and
+both dependency pins, then stages all three files for the release preparation
+commit. The version consistency tests read the expected version from
+``pyproject.toml``, so they work across release bumps without test edits.
 
 Test Types
 ----------
