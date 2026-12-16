@@ -87,19 +87,22 @@ Keep the Python toolbox checks green while developing collection code:
    poetry run nox -s test:unit test:integration
    poetry run nox -s docs:build
 
-Release Version Sync
---------------------
+Preparing a Release
+-------------------
 
-The derived release artifacts are synchronized automatically during
-``release:prepare`` through the toolbox hook registered in ``noxconfig.py``:
+Each release of AC also updates the version of EC in the following files
+to match the version declared in ``pyproject.toml``:
+
+* ``galaxy.yml``
+* ``requirements.txt``
+* ``meta/ee-requirements.txt``
+
+The update is done during ``release:prepare`` through the toolbox hook
+registered in ``noxconfig.py``:
 
 .. code-block:: bash
 
    poetry run nox -- -s release:prepare -- --type patch
-
-The hook updates ``galaxy.yml``, ``requirements.txt``, and
-``meta/ee-requirements.txt`` to the version declared in ``pyproject.toml`` and
-adds them to the release-prepare commit.
 
 Test Types
 ----------
