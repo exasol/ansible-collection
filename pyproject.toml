@@ -64,6 +64,12 @@ source = [
 ]
 
 [tool.pytest.ini_options]
+filterwarnings = [
+    "ignore::DeprecationWarning:exasol.pytest_backend",
+    "ignore::DeprecationWarning:exasol_integration_test_docker_environment",
+    "ignore::DeprecationWarning:luigi",
+]
+
 python_files = [
     "utest_*.py",
     "itest_*.py",
