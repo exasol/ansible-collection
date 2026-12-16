@@ -1,1 +1,1 @@
-exasol-ansible-modules==0.4.1
+exasol-ansible-modules==0.4.2

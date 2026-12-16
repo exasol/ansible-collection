@@ -1,6 +1,6 @@
 [project]
 name = "exasol-ansible-modules"
-version = "0.4.1"
+version = "0.4.2"
 description = "Python runtime package for Exasol Ansible collection modules."
 authors = [
     {name = "Mykhailo Skliar", email = "mykhailo.skliar@exasol.com"},
