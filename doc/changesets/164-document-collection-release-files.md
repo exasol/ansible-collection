@@ -7,7 +7,8 @@ orphan: true
 ## Goal
 
 Explain the purpose of the collection release files and how contributors keep
-their versions in sync.
+their versions in sync. Introduce the concepts that contributors need to
+understand the repository and its documentation.
 
 ## Scope
 
@@ -15,11 +16,16 @@ their versions in sync.
   in the developer guide.
 * Describe the existing release hook and how tests derive the expected version.
 * Document where each test suite lives, what it runs, and when CI runs it.
+* Introduce the repository and the most important Ansible concepts.
+* Describe the domains of the collection, each with a glossary and use cases,
+  and define shared terms in a global glossary.
+* Split the developer guide into one page per topic.
 
 ## Design References
 
 * [Quality Requirements](../design/quality_requirements.md)
-* [Developer Guide](../developer_guide.rst)
+* [Developer Guide](../developer_guide/developer_guide.rst)
+* [Domains](../design/domain/index.md)
 
 ## Task List
 

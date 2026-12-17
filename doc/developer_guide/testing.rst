@@ -1,116 +1,19 @@
-Developer Guide
-===============
+.. _testing:
 
-Environment
------------
+Testing
+=======
 
-Install the project dependencies with Poetry:
-
-.. code-block:: bash
-
-   poetry install
-
-The development environment includes the Ansible CLI tools used by the
-collection build and sanity sessions.
-
-Git Hooks
----------
-
-Enable the project pre-commit and pre-push hooks after installing the Poetry
-environment:
-
-.. code-block:: bash
-
-   poetry run -- pre-commit install --hook-type pre-commit --hook-type pre-push
-
-The hooks run the configured local checks before commits and pushes. See the
-Python toolbox Git hooks documentation for background and troubleshooting:
-https://exasol.github.io/python-toolbox/main/user_guide/features/git_hooks/index.html
-
-Python Versions
+Test Categories
 ---------------
 
-The runtime package supports Python 3.12 through 3.14, as declared by
-``requires-python = ">=3.12,<3.15"`` in ``pyproject.toml``.
+The repository has two test directories with similar names:
 
-Collection Build
-----------------
-
-Build the local collection archive with:
-
-.. code-block:: bash
-
-   poetry run nox -s collection:build
-
-The archive is written to ``.build_output/collections/``. The directory is
-ignored by Git because the collection tarball is a generated release artifact,
-not source.
-
-Requirement Tracing
--------------------
-
-Run OpenFastTrace locally with:
-
-.. code-block:: bash
-
-   poetry run nox -s requirements:trace
-
-The session traces the whole repository from the project root so that
-requirements, design, implementation, and tests can participate in one OFT
-run.
-
-Java 17 or newer and Maven must be available locally. On the first run, the
-session downloads the OFT JAR into the local Maven repository, then executes ``trace .``.
-
-Toolbox Checks
---------------
-
-Keep the Python toolbox checks green while developing collection code:
-
-.. code-block:: bash
-
-   poetry run nox -s format:check
-   poetry run nox -s lint:code lint:typing lint:security
-   poetry run nox -s test:unit test:integration
-   poetry run nox -s docs:build
-
-Release Version Sync
---------------------
-
-The repository tracks three files that use the project version declared in
-``pyproject.toml``.
-
-* ``galaxy.yml`` defines the collection metadata and archive contents for
-  ``ansible-galaxy collection build``. Its ``version`` field matches the
-  project version.
-* ``requirements.txt`` pins the matching ``exasol-ansible-modules`` runtime
-  package for pip installation and is included in the collection archive.
-* ``meta/ee-requirements.txt`` carries the same pin for Ansible Builder.
-  ``meta/execution-environment.yml`` points Ansible Builder to that file when
-  building an execution environment with the collection.
-
-Use the release preparation task to bump the project version.
-
-.. code-block:: bash
-
-   poetry run nox -- -s release:prepare -- --type patch
-
-The toolbox hook in ``noxconfig.py`` updates the ``galaxy.yml`` version and
-both dependency pins, then stages all three files for the release preparation
-commit. The version consistency tests read the expected version from
-``pyproject.toml``, so they work across release bumps without test edits.
-
-Test Types
-----------
-
-``test/`` contains the pytest suites. ``tests/`` follows the ``ansible-test``
-collection layout. It contains the collection integration targets and the
-version-specific sanity ignore file. Both collection sessions copy the source
-into a temporary ``ansible_collections/exasol/exasol`` directory before
-invoking ``ansible-test``.
+* ``test/`` contains the tests that run with ``pytest``.
+* ``tests/`` contains the tests that run with ``ansible-test``, Ansible's own
+  test tool. Ansible prescribes the name and the layout of this directory.
 
 In the table, *Database* means a live Exasol instance is required. *Ansible*
-means the tests execute Ansible tasks, playbooks, or ad hoc modules. Start local
+means the tests execute Ansible tasks, playbooks, or ad-hoc modules. Start local
 commands with ``poetry run`` and follow :ref:`backend-test-environment` for
 the SQL-backed pytest tests.
 
@@ -132,7 +35,7 @@ the SQL-backed pytest tests.
      - Yes
      - ``nox -s collection:integration``
      - `Fast Tests`_, `Slow Checks`_
-   * - Collection source and ``tests/sanity/`` (ignore file)
+   * - Collection source, with ignore file in ``tests/sanity/``
      - No
      - No
      - ``nox -s collection:sanity``
@@ -157,24 +60,89 @@ sanity before publishing a release.
 .. _Galaxy publishing: https://github.com/exasol/ansible-collection/blob/main/.github/workflows/publish-ansible-galaxy.yml
 .. _Integration Test Docker Environment: https://github.com/exasol/integration-test-docker-environment
 
-Scope
-~~~~~
+Unit Tests
+----------
 
-* Unit tests cover SQL planning, validation, check mode, result reporting, and
-  error sanitization with fakes. This suite includes
-  ``test_acceptance_scenario_contract.py``, which checks that the Gherkin
-  scenarios in ``specs/`` and the matching pytest acceptance tests stay aligned.
-* Collection integration targets exercise module interfaces, argument
-  handling, result shapes, check mode, and error sanitization with a mocked
-  ``pyexasol``. The ``smoke`` target checks that the setup role accepts
-  connection variables. Collection sanity checks validate the collection
-  source, including module imports and documentation.
-* The pytest integration tests are described in the next section.
+Unit tests cover SQL planning, validation, check mode, result reporting, and
+error sanitization with fakes. The unit test
+``test_acceptance_scenario_contract.py`` checks that the Gherkin scenarios in
+``specs/`` and the matching acceptance tests stay aligned.
+
+.. _collection_tests:
+
+Collection Tests
+----------------
+
+Two Nox sessions test the collection with ``ansible-test``:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Nox session
+     - Action
+   * - ``collection:sanity``
+     - Runs static checks on the collection, for example of module
+       documentation, imports, and licenses
+   * - ``collection:integration``
+     - Runs the integration targets
+
+``ansible-test`` only accepts a collection that is located in a directory
+``ansible_collections/<namespace>/<name>``. Therefore, both sessions first copy
+the repository to a temporary directory
+``ansible_collections/exasol/exasol`` and then call ``ansible-test`` there. You
+can run both sessions locally, and the CI runs them in the workflows listed in
+the table above.
+
+Sanity Checks
+~~~~~~~~~~~~~
+
+Run the sanity checks with:
+
+.. code-block:: bash
+
+   poetry run -- nox -s collection:sanity
+
+Findings that we accept are listed in a *sanity ignore file*. Currently, it
+contains one entry per module: ``ansible-test`` expects the GPLv3 license, but
+this project uses the MIT license.
+
+The file is specific to a version of ``ansible-core``, because each version
+brings its own set of checks. For example, ``ansible-test`` from
+``ansible-core`` 2.21 reads ``tests/sanity/ignore-2.21.txt``. When updating to
+a new minor version of ``ansible-core``, add an ignore file for that version.
+For details, see `Ignores <sanity_ignores_>`_ in the Ansible documentation.
+
+.. _sanity_ignores: https://docs.ansible.com/projects/ansible/latest/dev_guide/testing/sanity/ignores.html
+
+Integration Targets
+~~~~~~~~~~~~~~~~~~~
+
+An *integration target* is a directory below ``tests/integration/targets/``
+containing Ansible tasks that call a module and check its result. The targets
+don't need a database, because they replace ``pyexasol`` with a mock:
+
+* The targets named after a module, such as ``exasol_query``, verify arguments,
+  result structure, check mode, and error sanitization.
+* ``setup_pyexasol_mock`` provides the mock for the other targets.
+* ``smoke`` verifies that the role ``setup_exasol`` accepts connection
+  variables.
+
+Run all targets, or a single target by its name:
+
+.. code-block:: bash
+
+   poetry run -- nox -s collection:integration
+   poetry run -- nox -s collection:integration -- exasol_query
+
+For details, see `Integration tests <ansible_integration_>`_ in the Ansible
+documentation.
+
+.. _ansible_integration: https://docs.ansible.com/projects/ansible/latest/dev_guide/testing_integration.html
 
 .. _integration-test-groups:
 
-Pytest integration test groups
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Pytest Integration Tests
+------------------------
 
 ``nox -s test:integration`` runs everything below ``test/integration/``. Each
 test file belongs to exactly one of the following groups. Paths are relative to
@@ -188,7 +156,7 @@ test file belongs to exactly one of the following groups. Paths are relative to
      - Ansible
      - Purpose
    * - ``ansible_modules/``
-     - Yes
+     - Yes (*)
      - No
      - Call the Python entry points of the modules directly and verify
        connections and database effects.
@@ -226,22 +194,15 @@ test file belongs to exactly one of the following groups. Paths are relative to
      - No
      - Check project metadata and the shared test helpers.
 
-Collection Integration Tests
-----------------------------
+(*) Except for four tests of check mode and metadata queries, which will move to
+``test/unit/`` with `#166`_.
 
-Run a single collection integration target by name:
-
-.. code-block:: bash
-
-   poetry run -- nox -s collection:integration -- exasol_query
-
-Non-Mocked Exasol Integration Tests
------------------------------------
+.. _#166: https://github.com/exasol/ansible-collection/issues/166
 
 .. _backend-test-environment:
 
-Backend test environment
-~~~~~~~~~~~~~~~~~~~~~~~~
+Backend Test Environment
+------------------------
 
 Create an untracked ``.env`` file to hold the local backend-test configuration.
 For an external disposable database, replace every placeholder with its
