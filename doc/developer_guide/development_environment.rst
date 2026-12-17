@@ -49,6 +49,37 @@ Keep the Python toolbox checks green while developing collection code:
    poetry run nox -s test:unit test:integration
    poetry run nox -s docs:build
 
+Building the Documentation
+--------------------------
+
+The documentation is located in ``doc/`` and built with Sphinx. The Python
+toolbox provides the configuration template and the following Nox sessions:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Nox session
+     - CI usage
+     - Action
+   * - ``docs:build``
+     - ``checks.yml``
+     - Builds the documentation
+   * - ``docs:open``
+     - No
+     - Opens the built documentation
+   * - ``links:check``
+     - ``checks.yml``
+     - Checks if all links in the documentation are accessible
+   * - ``docs:clean``
+     - No
+     - Removes the documentation build folder
+
+For example, build and open the documentation with:
+
+.. code-block:: bash
+
+   poetry run -- nox -s docs:build docs:open
+
 Building the Collection
 -----------------------
 

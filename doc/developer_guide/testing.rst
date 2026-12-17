@@ -13,9 +13,9 @@ The repository has two test directories with similar names:
   test tool. Ansible prescribes the name and the layout of this directory.
 
 In the table, *Database* means a live Exasol instance is required. *Ansible*
-means the tests execute Ansible tasks, playbooks, or ad-hoc modules. Start local
-commands with ``poetry run`` and follow :ref:`backend-test-environment` for
-the SQL-backed pytest tests.
+means the tests execute Ansible tasks, playbooks, or ad-hoc modules. Run a
+session locally with ``poetry run -- nox -s <session>``. For the SQL-backed
+pytest tests, follow :ref:`backend-test-environment`.
 
 .. list-table::
    :header-rows: 1
@@ -23,27 +23,27 @@ the SQL-backed pytest tests.
    * - Test location
      - Database
      - Ansible
-     - Local command
+     - Nox session
      - CI workflow
    * - ``test/unit/``
      - No
      - No
-     - ``nox -s test:unit``
+     - ``test:unit``
      - `Fast Tests`_
-   * - ``tests/integration/targets/``
+   * - ``tests/integration/``
      - No
      - Yes
-     - ``nox -s collection:integration``
+     - ``collection:integration``
      - `Fast Tests`_, `Slow Checks`_
    * - Collection source, with ignore file in ``tests/sanity/``
      - No
      - No
-     - ``nox -s collection:sanity``
+     - ``collection:sanity``
      - `Fast Tests`_, `Slow Checks`_, `Galaxy publishing`_
    * - ``test/integration/``
      - Partly (*)
      - Partly (*)
-     - ``nox -s test:integration``
+     - ``test:integration``
      - `Slow Checks`_
 
 (*) See :ref:`integration-test-groups` for the requirements of each group.
@@ -73,7 +73,9 @@ error sanitization with fakes. The unit test
 Collection Tests
 ----------------
 
-Two Nox sessions test the collection with ``ansible-test``:
+The *collection* is the package ``exasol.exasol`` that users install from Ansible
+Galaxy. Two Nox sessions test it with ``ansible-test``, as recommended by the
+Ansible documentation on `testing collections`_:
 
 .. list-table::
    :header-rows: 1
@@ -93,8 +95,25 @@ the repository to a temporary directory
 can run both sessions locally, and the CI runs them in the workflows listed in
 the table above.
 
+.. _testing collections: https://docs.ansible.com/projects/ansible/latest/dev_guide/developing_collections_testing.html
+
+.. _sanity_checks:
+
 Sanity Checks
 ~~~~~~~~~~~~~
+
+*Sanity checks* are static checks provided by Ansible. They analyze the files of
+the collection without running the modules and without a database. For example,
+they verify that:
+
+* each module has valid documentation that matches its parameters,
+* the modules can be imported, and
+* the code follows the coding style of Ansible.
+
+For details and a list of all checks, see `Sanity Tests <sanity_tests_>`_ in the
+Ansible documentation.
+
+.. _sanity_tests: https://docs.ansible.com/projects/ansible/latest/dev_guide/testing_sanity.html
 
 Run the sanity checks with:
 
@@ -113,6 +132,8 @@ a new minor version of ``ansible-core``, add an ignore file for that version.
 For details, see `Ignores <sanity_ignores_>`_ in the Ansible documentation.
 
 .. _sanity_ignores: https://docs.ansible.com/projects/ansible/latest/dev_guide/testing/sanity/ignores.html
+
+.. _integration_targets:
 
 Integration Targets
 ~~~~~~~~~~~~~~~~~~~

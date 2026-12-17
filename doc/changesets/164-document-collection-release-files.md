@@ -16,10 +16,13 @@ understand the repository and its documentation.
   in the developer guide.
 * Describe the existing release hook and how tests derive the expected version.
 * Document where each test suite lives, what it runs, and when CI runs it.
-* Introduce the repository and the most important Ansible concepts.
+* Introduce the repository and the most important Ansible concepts, with links
+  to the official Ansible documentation.
 * Describe the domains of the collection, each with a glossary and use cases,
   and define shared terms in a global glossary.
 * Split the developer guide into one page per topic.
+* Adopt the documentation templates of the Python toolbox: `conf.py`, `_static`,
+  `_templates/partials`, and a start page with tiles and icons.
 
 ## Design References
 
@@ -39,3 +42,7 @@ understand the repository and its documentation.
   directories.
 - [x] Build the revised guide and rerun requirement tracing in a clean source
   tree.
+- [x] Introduce the repository, the main concepts, domains, and glossaries.
+- [x] Align the Sphinx configuration, logos, and templates with the Python
+  toolbox.
+- [x] Build the documentation and check its links.

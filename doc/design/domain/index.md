@@ -1,3 +1,4 @@
+(domains)=
 # Domains
 
 The Exasol Ansible Collection covers three domains. The first two describe what the collection does for its users, the third describes how the collection itself gets to them.

@@ -1,3 +1,4 @@
+(design_document)=
 # Design
 
 This document describes the architecture of `ansible-collection`.
