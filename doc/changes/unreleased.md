@@ -2,17 +2,8 @@
 
 ## Summary
 
-* Defined confd access-spike evaluation contract
+This release extends the developer guide and introduces the domains of the collection with glossaries and use cases.
 
 ## Documentation
 
-* #133: Ansible confd: Define confd access-spike evaluation contract
-
-## Features
-
-* #134: Ansible confd: Prove generic JSON-RPC client viability
-* #135: Ansible confd: Compare confd JSON-RPC and confd_client over SSH
-
-## Refactorings
-
-* #155: Updated to exasol-toolbox 12.0.0
+* #164: Documented collection release files and tests, introduced concepts, domains, and glossaries, and split the developer guide
