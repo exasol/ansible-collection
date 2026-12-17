@@ -137,36 +137,13 @@ the SQL-backed pytest tests.
      - No
      - ``nox -s collection:sanity``
      - `Fast Tests`_, `Slow Checks`_, `Galaxy publishing`_
-   * - ``test/integration/ansible_modules/``
-     - Yes
-     - No
+   * - ``test/integration/``
+     - Partly (*)
+     - Partly (*)
      - ``nox -s test:integration``
      - `Slow Checks`_
-   * - ``test/integration/ansible_playbook/``
-     - Yes
-     - Yes
-     - ``nox -s test:integration``
-     - `Slow Checks`_
-   * - ``test/integration/`` (installed collection E2E and backend probe)
-     - Yes
-     - Yes
-     - ``nox -s test:integration``
-     - `Slow Checks`_
-   * - ``test/integration/`` (ConfD access checks)
-     - Yes
-     - No
-     - ``nox -s test:integration``
-     - `Slow Checks`_
-   * - ``test/integration/`` (runner and installed-module invocation)
-     - No
-     - Yes
-     - ``nox -s test:integration``
-     - `Slow Checks`_
-   * - ``test/integration/`` (archive, project, and fixture checks)
-     - No
-     - No
-     - ``nox -s test:integration``
-     - `Slow Checks`_
+
+(*) See :ref:`integration-test-groups` for the requirements of each group.
 
 `Fast Tests`_ runs automatically on pull requests. `Slow Checks`_ runs after
 the pull request merge gate's approval step and supplies the Exasol version
@@ -178,6 +155,7 @@ sanity before publishing a release.
 .. _Slow Checks: https://github.com/exasol/ansible-collection/blob/main/.github/workflows/slow-checks.yml
 .. _Periodic Validation: https://github.com/exasol/ansible-collection/blob/main/.github/workflows/periodic-validation.yml
 .. _Galaxy publishing: https://github.com/exasol/ansible-collection/blob/main/.github/workflows/publish-ansible-galaxy.yml
+.. _Integration Test Docker Environment: https://github.com/exasol/integration-test-docker-environment
 
 Scope
 ~~~~~
@@ -191,18 +169,62 @@ Scope
   ``pyexasol``. The ``smoke`` target checks that the setup role accepts
   connection variables. Collection sanity checks validate the collection
   source, including module imports and documentation.
-* Runtime integration tests call the Python entry points directly and verify
-  connections and database effects. Playbook acceptance tests exercise the
-  documented feature scenarios through ``ansible-runner`` and verify the
-  resulting database state.
-* ``test_installed_collection_e2e.py`` builds and installs the Galaxy
-  collection and runtime wheel in temporary locations before running smoke
-  playbooks. ``test_non_mocked_exasol_backend.py`` verifies that a runner
-  playbook can use a real Exasol connection.
-* ``test_confd_access_spike.py`` starts its own disposable Exasol Docker
-  environments to exercise ConfD access over JSON-RPC and SSH.
-  The remaining pytest integration tests check runner behavior, the Galaxy
-  archive and installed runtime, project metadata, and test fixtures.
+* The pytest integration tests are described in the next section.
+
+.. _integration-test-groups:
+
+Pytest integration test groups
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``nox -s test:integration`` runs everything below ``test/integration/``. Each
+test file belongs to exactly one of the following groups. Paths are relative to
+``test/integration/``.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Tests
+     - Database
+     - Ansible
+     - Purpose
+   * - ``ansible_modules/``
+     - Yes
+     - No
+     - Call the Python entry points of the modules directly and verify
+       connections and database effects.
+   * - ``ansible_playbook/``
+     - Yes
+     - Yes
+     - Run the documented feature scenarios as playbooks through
+       ``ansible-runner`` and verify the resulting database state.
+   * - ``test_installed_collection_e2e.py``
+     - Yes
+     - Yes
+     - Build and install the Galaxy collection and runtime wheel in temporary
+       locations, then run smoke playbooks.
+   * - ``test_non_mocked_exasol_backend.py``
+     - Yes
+     - Yes
+     - Verify that a runner playbook can use a real Exasol connection.
+   * - ``test_confd_access_spike.py``
+     - Yes
+     - No
+     - Exercise ConfD access over JSON-RPC and SSH. The tests start their own
+       Exasol instances with the `Integration Test Docker Environment`_ (ITDE).
+   * - ``test_ansible_runner.py``
+     - No
+     - Yes
+     - Check how the runner wrapper reports facts and failing playbooks.
+   * - ``test_galaxy_collection_runtime_contract.py``
+     - No
+     - Yes
+     - Check the Galaxy archive contents and that installed modules use the
+       configured Python runtime.
+   * - ``test_project_setup.py``, ``test_connection_fixture_helpers.py``,
+       ``common/``
+     - No
+     - No
+     - Check project metadata and the shared test helpers.
 
 Collection Integration Tests
 ----------------------------
