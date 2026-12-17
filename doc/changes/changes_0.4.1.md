@@ -111,7 +111,7 @@ This release fixes vulnerabilities by updating dependencies:
 
 ## Refactorings
 
-* #155: Updated to exasol-toolbox 14.0.1
+* #155: Updated to exasol-toolbox 12.0.0
 * #162: Switched to Trusted Publishing
 
 ## Dependency Updates
