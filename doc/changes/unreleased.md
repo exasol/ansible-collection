@@ -2,7 +2,7 @@
 
 ## Summary
 
-This release extends the developer guide and adds Ansible and collection terms to the glossary.
+This release extends the developer guide and adds Ansible and Exasol Ansible Collection terms to the glossary.
 
 ## Documentation
 

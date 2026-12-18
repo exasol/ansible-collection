@@ -35,7 +35,8 @@ pytest tests, follow :ref:`backend-test-environment`.
      - Yes
      - ``collection:integration``
      - `Fast Tests`_, `Slow Checks`_
-   * - Collection source, with ignore file in ``tests/sanity/``
+   * - Collection source, with an :ref:`ignore file <concept-sanity-ignore-file>`
+       in ``tests/sanity/``
      - No
      - No
      - ``collection:sanity``
@@ -86,7 +87,7 @@ Ansible documentation on `testing collections`_:
      - Runs static checks on the collection, for example of module
        documentation, imports, and licenses
    * - ``collection:integration``
-     - Runs the integration targets
+     - Runs the :ref:`integration targets <integration_targets>`
 
 ``ansible-test`` only accepts a collection that is located in a directory
 ``ansible_collections/<namespace>/<name>``. Therefore, both sessions first copy
@@ -138,9 +139,10 @@ For details, see `Ignores <sanity_ignores_>`_ in the Ansible documentation.
 Integration Targets
 ~~~~~~~~~~~~~~~~~~~
 
-An *integration target* is a directory below ``tests/integration/targets/``
-containing Ansible tasks that call a module and check its result. The targets
-don't need a database, because they replace ``pyexasol`` with a mock:
+An :ref:`integration target <concept-integration-target>` is a directory below
+``tests/integration/targets/`` containing Ansible tasks that call a module and
+check its result. The targets don't need a database, because they replace
+``pyexasol`` with a mock:
 
 * The targets named after a module, such as ``exasol_query``, verify arguments,
   result structure, check mode, and error sanitization.

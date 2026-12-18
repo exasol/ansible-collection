@@ -20,7 +20,8 @@ following files to match the version declared in ``pyproject.toml``:
      - Purpose
    * - ``galaxy.yml``
      - Version of the collection
-     - Defines name, version, and content of the collection for Ansible Galaxy
+     - Defines the collection's name, version, and content for
+       :doc:`Ansible Galaxy </design/domain/glossary>`
    * - ``requirements.txt``
      - Version of the runtime package
      - Lets users install the matching runtime package with ``pip``
@@ -44,8 +45,8 @@ Publishing a Release
 --------------------
 
 After the release is triggered, the CI publishes the runtime package to PyPI
-and then the collection to Ansible Galaxy. See `Galaxy publishing`_ for the
-steps.
+and then the collection to :doc:`Ansible Galaxy </design/domain/glossary>`.
+See `Galaxy publishing`_ for the steps.
 
 .. _ptb_release: https://exasol.github.io/python-toolbox/main/user_guide/features/creating_a_release.html
 .. _Galaxy publishing: https://github.com/exasol/ansible-collection/blob/main/.github/workflows/publish-ansible-galaxy.yml

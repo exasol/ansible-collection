@@ -63,6 +63,8 @@ Important Concepts
   :doc:`/getting_started` and the `Ansible documentation on execution
   environments <execution_environments_>`_.
 
+.. _concept-integration-target:
+
 **Integration target**
   A directory below ``tests/integration/targets/`` containing Ansible tasks.
   Ansible's test tool ``ansible-test`` runs each target as one integration
@@ -74,6 +76,8 @@ Important Concepts
   without running the modules, similar to a linter. It finds, for example,
   missing module documentation or broken imports. See :ref:`sanity_checks` and
   the Ansible documentation on `sanity tests`_.
+
+.. _concept-sanity-ignore-file:
 
 **Sanity ignore file**
   A list of sanity check findings that the project accepts. It has nothing to
