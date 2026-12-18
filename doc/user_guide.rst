@@ -1,5 +1,7 @@
-User Guide
-==========
+.. _user_guide:
+
+:octicon:`person` User Guide
+============================
 
 Installation
 ------------

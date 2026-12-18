@@ -1,5 +1,7 @@
-Getting Started With An Execution Environment
-==============================================
+.. _getting_started:
+
+:octicon:`rocket` Getting Started With An Execution Environment
+===============================================================
 
 An execution environment packages Ansible, this collection, and its Python
 runtime dependencies into one container image. This avoids installing runtime
