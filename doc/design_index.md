@@ -26,7 +26,9 @@ design/security_considerations
 design/architecture_decisions
 design/quality_requirements
 design/risks_and_technical_debt
-design/domain/index
+design/domain/entity_model_relationship
+design/domain/use_cases
+design/domain/glossary
 design/open_issues
 ```
 
@@ -82,18 +84,18 @@ See [Quality Requirements](design/quality_requirements.md).
 
 See [Risks and Technical Debt](design/risks_and_technical_debt.md).
 
-### Domains
+### Domain Model
 
-See [Domains](design/domain/index.md) for the domains of the collection, each
-with its own glossary and use cases. The [Entity
-Model](design/domain/entity_model_relationship.md) describes the entities and
-aggregate boundaries derived from the Gherkin scenarios in
-`specs/ansible_modules` and `specs/ansible_playbook`.
+The entity model, aggregate boundaries, and per-use-case EventStorming
+diagrams derived from the Gherkin scenarios in `specs/ansible_modules` and
+`specs/ansible_playbook`. See [Entity Model
+Relationship](design/domain/entity_model_relationship.md) and the [Use Case
+EventStorming Diagrams](design/domain/use_cases.md).
 
 ### Glossary
 
-See the [Glossary](design/domain/glossary.md) for the terms shared by all
-domains, this design document, and the Gherkin acceptance scenarios.
+See the [Glossary](design/domain/glossary.md) for terms used across this
+design document and the Gherkin acceptance scenarios.
 
 ### Open Issues
 

@@ -79,9 +79,8 @@ Important Concepts
   A list of sanity check findings that the project accepts. It has nothing to
   do with ``.gitignore``. See :ref:`sanity_checks`.
 
-All terms are defined in the :doc:`glossary </design/domain/glossary>`. The
-:doc:`domains </design/domain/index>` describe what the collection does and how
-it is delivered, each with its own glossary and use cases.
+See the :doc:`glossary </design/domain/glossary>` for definitions and the
+:doc:`use case diagrams </design/domain/use_cases>` for the module workflows.
 
 .. _Ansible: https://docs.ansible.com/projects/ansible/latest/getting_started/introduction.html
 .. _playbook: https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_intro.html
